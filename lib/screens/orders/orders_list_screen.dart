@@ -1,0 +1,118 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../data/driver_repository.dart';
+import '../../models/order.dart';
+import '../../theme/app_colors.dart';
+import '../../theme/app_text_styles.dart';
+import '../../widgets/app_page.dart';
+import '../../widgets/cards.dart';
+import '../../widgets/pressable_scale.dart';
+import '../../widgets/shimmer_box.dart';
+import '../../widgets/success_check.dart';
+
+class OrdersListScreen extends StatefulWidget {
+  const OrdersListScreen({super.key});
+
+  @override
+  State<OrdersListScreen> createState() => _OrdersListScreenState();
+}
+
+class _OrdersListScreenState extends State<OrdersListScreen> {
+  static const _filters = ['All', 'Assigned', 'Picked Up', 'Out for Delivery'];
+  static const _map = [null, OrderStatus.assigned, OrderStatus.pickedUp, OrderStatus.outForDelivery];
+
+  late Future<List<Order>> _f = driverRepo.orders();
+  int _filter = 0;
+  String _query = '';
+
+  void _reload() {
+    if (mounted) setState(() => _f = driverRepo.orders());
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    driverRepo.changes.addListener(_reload);
+  }
+
+  @override
+  void dispose() {
+    driverRepo.changes.removeListener(_reload);
+    super.dispose();
+  }
+
+  void _add() => context.push('/orders/new');
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<List<Order>>(
+      future: _f,
+      builder: (context, snap) {
+        final all = snap.data;
+        final shown = all
+            ?.where((o) => _map[_filter] == null || o.status == _map[_filter])
+            .where((o) => '${o.id} ${o.customer}'.toLowerCase().contains(_query.toLowerCase()))
+            .toList();
+        return AppPage(
+          title: 'Orders List',
+          group: 'Group B • Screen 9',
+          titleTrailing: PressableScale(
+            onTap: _add,
+            child: Text('+ Add', style: AppText.headerSub.copyWith(color: Colors.white, fontWeight: FontWeight.w600)),
+          ),
+          children: [
+            TextField(
+              onChanged: (v) => setState(() => _query = v),
+              style: AppText.body,
+              decoration: const InputDecoration(hintText: 'Search orders...', fillColor: AppColors.surface),
+            ),
+            const SizedBox(height: 12),
+            FilterChips(labels: _filters, index: _filter, onChanged: (i) => setState(() => _filter = i)),
+            const SizedBox(height: 14),
+            if (shown == null)
+              ...shimmerCards(3)
+            else if (shown.isEmpty)
+              EmptyState('No ${_filters[_filter].toLowerCase()} orders')
+            else
+              for (final o in shown)
+                AppCard(
+                  onTap: () => context.push('/orders/${o.id}'),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Hero(
+                              tag: 'order-${o.id}',
+                              child: Material(color: Colors.transparent, child: Text(o.id, style: AppText.title)),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(o.customer, style: AppText.label),
+                            const SizedBox(height: 6),
+                            Text(o.status.label,
+                                style: AppText.caption.copyWith(
+                                  color: o.status == OrderStatus.outForDelivery ? AppColors.statusOrange : AppColors.textSecondary,
+                                  fontWeight: FontWeight.w600,
+                                )),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
+                    ],
+                  ),
+                ),
+            if (shown != null)
+              Center(
+                child: Text(
+                  '${shown.length} order${shown.length == 1 ? '' : 's'} today',
+                  style: AppText.caption,
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
