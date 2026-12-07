@@ -23,4 +23,23 @@ class AppText {
   static TextStyle get headerTitle => _s(17, FontWeight.w700, Colors.white);
   static TextStyle get headerSub => _s(10, FontWeight.w400, const Color(0xB3FFFFFF));
   static TextStyle get bigNumber => _s(34, FontWeight.w700, AppColors.primary);
+
+  static TextStyle h1Of(BuildContext context) =>
+      h1.copyWith(color: AppColors.of(context).textPrimary);
+  static TextStyle h2Of(BuildContext context) =>
+      h2.copyWith(color: AppColors.of(context).textPrimary);
+  static TextStyle titleOf(BuildContext context) =>
+      title.copyWith(color: AppColors.of(context).textPrimary);
+  static TextStyle bodyOf(BuildContext context) =>
+      body.copyWith(color: AppColors.of(context).textPrimary);
+  static TextStyle bodyBoldOf(BuildContext context) =>
+      bodyBold.copyWith(color: AppColors.of(context).textPrimary);
+  static TextStyle labelOf(BuildContext context) =>
+      label.copyWith(color: AppColors.of(context).textSecondary);
+  static TextStyle captionOf(BuildContext context) =>
+      caption.copyWith(color: AppColors.of(context).textSecondary);
+  static TextStyle overlineOf(BuildContext context) =>
+      overline.copyWith(color: AppColors.of(context).textSecondary);
+  static TextStyle bigNumberOf(BuildContext context) =>
+      bigNumber.copyWith(color: AppColors.of(context).statValue);
 }

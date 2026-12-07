@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/driver_repository.dart';
+import '../../l10n/app_strings.dart';
 import '../../models/order.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
@@ -34,35 +35,35 @@ class _ConfirmDeliveryScreenState extends State<ConfirmDeliveryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = context.s;
+    final palette = AppColors.of(context);
     return FutureBuilder<Order?>(
       future: _f,
       builder: (context, snap) {
         final o = snap.data;
         if (snap.connectionState != ConnectionState.done) {
-          return AppPage(title: 'Confirm Delivery', group: 'Group C • Screen 16', children: shimmerCards(3, height: 100));
+          return AppPage(title: s.confirmDeliveryTitle, children: shimmerCards(3, height: 100));
         }
         if (o == null) {
           return AppPage(
-            title: 'Confirm Delivery',
-            group: 'Group C • Screen 16',
-            children: [Text('Order not found', style: AppText.body)],
+            title: s.confirmDeliveryTitle,
+            children: [Text(s.orderNotFound, style: AppText.bodyOf(context))],
           );
         }
         return AppPage(
-          title: 'Confirm Delivery',
-          group: 'Group C • Screen 16',
+          title: s.confirmDeliveryTitle,
           children: [
-            Text('Check the order, then confirm the delivery.', style: AppText.caption.copyWith(fontSize: 12)),
+            Text(s.tr('Check the order, then confirm the delivery.', 'تحقق من الطلب، ثم أكد التسليم.'), style: AppText.captionOf(context).copyWith(fontSize: 12)),
             const SizedBox(height: 12),
             AppCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Customer', style: AppText.caption),
+                  Text(s.customer, style: AppText.captionOf(context)),
                   const SizedBox(height: 2),
-                  Text(o.customer, style: AppText.title),
+                  Text(o.customer, style: AppText.titleOf(context)),
                   const SizedBox(height: 4),
-                  Text('Order ${o.id}  •  ${o.status.label}', style: AppText.caption),
+                  Text('${s.tr('Order', 'طلب')} ${o.id}  •  ${s.orderStatus(o.status)}', style: AppText.captionOf(context)),
                 ],
               ),
             ),
@@ -70,24 +71,24 @@ class _ConfirmDeliveryScreenState extends State<ConfirmDeliveryScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Amounts', style: AppText.title),
+                  Text(s.tr('Amounts', 'المبالغ'), style: AppText.titleOf(context)),
                   const SizedBox(height: 6),
-                  KeyValue('Order value', '${o.value} EGP'),
-                  KeyValue('Delivery fee', '${o.fee} EGP'),
-                  const Divider(height: 14, color: AppColors.border),
-                  KeyValue('Total (COD)', '${o.total} EGP', bold: true),
+                  KeyValue(s.tr('Order value', 'قيمة الطلب'), '${o.value} ${s.egp}'),
+                  KeyValue(s.deliveryFee, '${o.fee} ${s.egp}'),
+                  Divider(height: 14, color: palette.border),
+                  KeyValue(s.tr('Total (COD)', 'الإجمالي (عند التسليم)'), '${o.total} ${s.egp}', bold: true),
                 ],
               ),
             ),
             AppCard(
               child: Text(
-                'Confirming updates the order status only. Cash is settled in the ledger.',
-                style: AppText.caption.copyWith(fontSize: 12),
+                s.tr('Confirming updates the order status only. Cash is settled in the ledger.', 'التأكيد يحدّث حالة الطلب فقط. تتم تسوية النقد في السجل.'),
+                style: AppText.captionOf(context).copyWith(fontSize: 12),
               ),
             ),
             const SizedBox(height: 4),
             if (!_done)
-              AppButton('Confirm Delivery', onTap: () => _confirm(o))
+              AppButton(s.confirmDelivery, onTap: () => _confirm(o))
             else
               const Padding(
                 padding: EdgeInsets.only(top: 24),

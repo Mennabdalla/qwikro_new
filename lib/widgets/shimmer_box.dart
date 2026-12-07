@@ -12,14 +12,15 @@ class ShimmerBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppColors.of(context);
     return Shimmer.fromColors(
-      baseColor: AppColors.surface,
-      highlightColor: Colors.white,
+      baseColor: palette.surface,
+      highlightColor: palette.elevatedSurface,
       child: Container(
         width: width,
         height: height,
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: palette.surface,
           borderRadius: BorderRadius.circular(radius),
         ),
       ),

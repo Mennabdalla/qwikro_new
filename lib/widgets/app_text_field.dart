@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 
 class AppTextField extends StatelessWidget {
@@ -29,7 +28,7 @@ class AppTextField extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: AppText.caption.copyWith(color: AppColors.textPrimary)),
+          Text(label, style: AppText.captionOf(context).copyWith(color: Theme.of(context).colorScheme.onSurface)),
           const SizedBox(height: 5),
           TextField(
             controller: controller,
@@ -37,7 +36,7 @@ class AppTextField extends StatelessWidget {
             readOnly: readOnly,
             maxLines: maxLines,
             keyboardType: keyboardType,
-            style: AppText.body,
+            style: AppText.bodyOf(context),
             decoration: InputDecoration(hintText: hint),
           ),
         ],

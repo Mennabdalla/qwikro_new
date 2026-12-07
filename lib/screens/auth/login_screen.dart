@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../l10n/app_strings.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../widgets/app_button.dart';
@@ -29,6 +30,9 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = context.s;
+    final palette = AppColors.of(context);
+
     return Scaffold(
       body: SafeArea(
         child: ListView(
@@ -36,30 +40,46 @@ class _LoginScreenState extends State<LoginScreen> {
           children: [
             const Center(child: QwikroLogo(size: 36)),
             const SizedBox(height: 6),
-            Center(child: Text('Smarter Deliveries, Faster Routes', style: AppText.caption)),
+            Center(
+              child: Text(
+                s.tr('Smarter Deliveries, Faster Routes', 'توصيلات أذكى، مسارات أسرع'),
+                style: AppText.captionOf(context),
+              ),
+            ),
             const SizedBox(height: 26),
-            Text('Welcome Back', style: AppText.h1),
+            Text(s.loginWelcome, style: AppText.h1Of(context)),
             const SizedBox(height: 4),
-            Text('Sign in to your driver account', style: AppText.caption.copyWith(fontSize: 12)),
+            Text(s.loginSubtitle, style: AppText.captionOf(context).copyWith(fontSize: 12)),
             const SizedBox(height: 18),
-            AppTextField(label: 'Email', controller: _email, keyboardType: TextInputType.emailAddress),
-            AppTextField(label: 'Password', controller: _password, obscure: true),
+            AppTextField(label: s.emailOrPhone, controller: _email, keyboardType: TextInputType.emailAddress),
+            AppTextField(label: s.password, controller: _password, obscure: true),
             Align(
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               child: PressableScale(
                 onTap: () => context.push('/reset-password'),
-                child: Text('Forgot Password?', style: AppText.caption.copyWith(color: AppColors.textPrimary)),
+                child: Text(
+                  s.forgotPassword,
+                  style: AppText.caption.copyWith(color: palette.textPrimary),
+                ),
               ),
             ),
             const SizedBox(height: 16),
-            AppButton('Sign In', onTap: () => context.go('/home')),
+            AppButton(s.signIn, onTap: () => context.go('/home')),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 18),
-              child: Center(child: Text('—  or  —', style: AppText.caption)),
+              child: Center(child: Text('—  ${s.orWord}  —', style: AppText.captionOf(context))),
             ),
-            AppButton('Continue with Google', style: AppButtonStyle.outlined, onTap: () => context.go('/home')),
+            AppButton(
+              s.tr('Continue with Google', 'المتابعة عبر جوجل'),
+              style: AppButtonStyle.outlined,
+              onTap: () => context.go('/home'),
+            ),
             const SizedBox(height: 12),
-            AppButton('Create Account', style: AppButtonStyle.outlined, onTap: () => context.push('/choose-role')),
+            AppButton(
+              s.createNewAccount,
+              style: AppButtonStyle.outlined,
+              onTap: () => context.push('/choose-role'),
+            ),
           ].staggered(baseDelayMs: 100),
         ),
       ),

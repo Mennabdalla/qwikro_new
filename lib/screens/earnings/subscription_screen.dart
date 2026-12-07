@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../l10n/app_strings.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../widgets/app_button.dart';
@@ -10,32 +11,36 @@ import '../../widgets/cards.dart';
 class SubscriptionScreen extends StatelessWidget {
   const SubscriptionScreen({super.key});
 
-  Widget _tick(String t) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 3),
-        child: Row(
-          children: [
-            const Icon(Icons.check_rounded, size: 14, color: AppColors.primary),
-            const SizedBox(width: 8),
-            Text(t, style: AppText.caption.copyWith(color: AppColors.textPrimary, fontSize: 12)),
-          ],
-        ),
-      );
+  Widget _tick(BuildContext context, String t) {
+    final palette = AppColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        children: [
+          Icon(Icons.check_rounded, size: 14, color: palette.primaryAction),
+          const SizedBox(width: 8),
+          Flexible(child: Text(t, style: AppText.captionOf(context).copyWith(color: palette.textPrimary, fontSize: 12))),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final s = context.s;
+    final palette = AppColors.of(context);
     return AppPage(
-      title: 'Driver Subscription',
-      group: 'Group D • Screen 19',
+      title: s.subscriptionTitle,
       children: [
-        Text('7-Day Free Trial', style: AppText.caption.copyWith(color: AppColors.accent, fontWeight: FontWeight.w600)),
+        Text(s.tr('7-Day Free Trial', 'فترة تجريبية مجانية 7 أيام'), style: AppText.caption.copyWith(color: AppColors.statusOrange, fontWeight: FontWeight.w600)),
         const SizedBox(height: 8),
         AppCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('5 Days Left', style: AppText.h2.copyWith(fontSize: 20)),
+              Text(s.tr('5 Days Left', 'متبقي 5 أيام'), style: AppText.h2Of(context).copyWith(fontSize: 20)),
               const SizedBox(height: 2),
-              Text('of your 7-day free trial', style: AppText.caption),
+              Text(s.tr('of your 7-day free trial', 'من فترتك التجريبية المجانية'), style: AppText.captionOf(context)),
               const SizedBox(height: 12),
               const AppProgressBar(value: 5 / 7),
             ],
@@ -45,26 +50,26 @@ class SubscriptionScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Monthly Plan', style: AppText.bodyBold),
+              Text(s.tr('Monthly Plan', 'الخطة الشهرية'), style: AppText.bodyBoldOf(context)),
               const SizedBox(height: 4),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text('99 EGP', style: AppText.h1.copyWith(color: AppColors.primary)),
+                  Text('99 ${s.egp}', style: AppText.h1Of(context).copyWith(color: palette.statValue)),
                   const SizedBox(width: 6),
-                  Padding(padding: const EdgeInsets.only(bottom: 3), child: Text('/ month', style: AppText.caption)),
+                  Padding(padding: const EdgeInsets.only(bottom: 3), child: Text(s.tr('/ month', '/ شهر'), style: AppText.captionOf(context))),
                 ],
               ),
               const SizedBox(height: 10),
-              _tick('Route optimisation (TSP)'),
-              _tick('Navigation HUD'),
-              _tick('Offline sync'),
+              _tick(context, s.tr('Route optimisation (TSP)', 'تحسين المسار (TSP)')),
+              _tick(context, s.tr('Navigation HUD', 'واجهة الملاحة المباشرة')),
+              _tick(context, s.offlineSync),
             ],
           ),
         ),
-        AppButton('Manage Subscription Wallet', style: AppButtonStyle.accent, onTap: () => context.push('/wallet')),
+        AppButton(s.tr('Manage Subscription Wallet', 'إدارة محفظة الاشتراك'), style: AppButtonStyle.accent, onTap: () => context.push('/wallet')),
         const SizedBox(height: 10),
-        Center(child: Text('Trial ends Oct 21 · No charge during trial', style: AppText.caption.copyWith(fontSize: 10))),
+        Center(child: Text(s.tr('Trial ends Oct 21 · No charge during trial', 'تنتهي التجربة في 21 أكتوبر · لا رسوم خلال التجربة'), style: AppText.captionOf(context).copyWith(fontSize: 10))),
       ],
     );
   }

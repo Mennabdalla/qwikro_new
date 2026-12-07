@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../l10n/app_strings.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../widgets/app_button.dart';
@@ -12,9 +13,9 @@ class SafetyAlertScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = context.s;
     return AppPage(
-      title: 'Safety Alert',
-      group: 'Group E • Screen 28',
+      title: s.safetyAlertTitle,
       children: [
         AppCard(
           color: AppColors.statusOrange,
@@ -24,26 +25,26 @@ class SafetyAlertScreen extends StatelessWidget {
             children: [
               Text('!', style: AppText.h1.copyWith(color: Colors.white, fontSize: 22)),
               const SizedBox(height: 4),
-              Text('Safety Alert Created', style: AppText.title.copyWith(color: Colors.white)),
+              Text(s.tr('Safety Alert Created', 'تم إنشاء تنبيه سلامة'), style: AppText.title.copyWith(color: Colors.white)),
               const SizedBox(height: 6),
-              Text('Non-response to 60s Inactivity Prompt', style: AppText.caption.copyWith(color: Colors.white, fontSize: 12)),
-              Text('Emergency Dispatch Notified', style: AppText.caption.copyWith(color: Colors.white, fontSize: 12)),
+              Text(s.tr('Non-response to 60s Inactivity Prompt', 'عدم الاستجابة لفحص النشاط خلال 60 ثانية'), style: AppText.caption.copyWith(color: Colors.white, fontSize: 12)),
+              Text(s.tr('Emergency Dispatch Notified', 'تم إشعار غرفة الطوارئ'), style: AppText.caption.copyWith(color: Colors.white, fontSize: 12)),
             ],
           ),
         ),
-        const AppCard(
+        AppCard(
           child: Column(
             children: [
-              KeyValue('Check sent', '2:15 PM'),
-              KeyValue('Reason', 'No activity on trip'),
-              KeyValue('Dispatch', 'Notified', valueColor: AppColors.statusOrange),
-              KeyValue('Driver', 'Tarek Hassan'),
+              KeyValue(s.tr('Check sent', 'وقت الفحص'), '2:15 PM'),
+              KeyValue(s.tr('Reason', 'السبب'), s.tr('No activity on trip', 'لا يوجد نشاط أثناء الرحلة')),
+              KeyValue(s.tr('Dispatch', 'الإشعار'), s.tr('Notified', 'تم الإشعار'), valueColor: AppColors.statusOrange),
+              KeyValue(s.tr('Driver', 'السائق'), 'Tarek Hassan'),
             ],
           ),
         ),
-        AppButton('I am OK — Dismiss Alert', onTap: () => context.go('/home')),
+        AppButton(s.tr('I am OK — Dismiss Alert', 'أنا بخير — إغلاق التنبيه'), onTap: () => context.go('/home')),
         const SizedBox(height: 12),
-        Center(child: Text('Dismissal confirms you are safe.', style: AppText.caption.copyWith(fontSize: 10))),
+        Center(child: Text(s.tr('Dismissal confirms you are safe.', 'الإغلاق يؤكد أنك بأمان.'), style: AppText.captionOf(context).copyWith(fontSize: 10))),
       ],
     );
   }

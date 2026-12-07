@@ -23,13 +23,17 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppColors.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     final (Color bg, Color fg, Color? bd) = switch (style) {
-      AppButtonStyle.primary => (AppColors.primary, Colors.white, null),
-      AppButtonStyle.accent => (AppColors.accent, Colors.white, null),
-      AppButtonStyle.outlined => (Colors.white, AppColors.primary, AppColors.border),
+      AppButtonStyle.primary => (palette.primaryAction, Colors.white, null),
+      AppButtonStyle.accent => (isDark ? AppColors.statusOrange : AppColors.accent, Colors.white, null),
+      AppButtonStyle.outlined => (palette.secondaryBg, palette.secondaryFg, isDark ? null : palette.border),
       AppButtonStyle.light => (Colors.white, AppColors.primary, null),
       AppButtonStyle.glass => (const Color(0x26FFFFFF), Colors.white, null),
     };
+
     return PressableScale(
       onTap: onTap,
       child: Container(

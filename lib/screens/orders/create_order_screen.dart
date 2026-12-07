@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/driver_repository.dart';
+import '../../l10n/app_strings.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../widgets/app_button.dart';
@@ -20,8 +21,8 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
   final _name = TextEditingController(text: 'Mona Zaki');
   final _phone = TextEditingController();
   final _address = TextEditingController();
-  final _value = TextEditingController(text: '480 EGP');
-  final _fee = TextEditingController(text: '45 EGP');
+  final _value = TextEditingController(text: '480');
+  final _fee = TextEditingController(text: '45');
   int _pay = 0;
 
   int _num(TextEditingController c) => int.tryParse(c.text.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
@@ -36,16 +37,17 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = context.s;
+    final palette = AppColors.of(context);
     return AppPage(
-      title: 'Create a New Order',
-      group: 'Group B • Screen 10',
+      title: s.createOrderTitle,
       children: [
-        AppTextField(label: 'Customer Name', controller: _name),
-        AppTextField(label: 'Phone', hint: '+20 100 000 0000', controller: _phone, keyboardType: TextInputType.phone),
-        AppTextField(label: 'Address', hint: 'Enter delivery address', controller: _address),
+        AppTextField(label: s.customerName, controller: _name),
+        AppTextField(label: s.customerPhone, hint: '+20 100 000 0000', controller: _phone, keyboardType: TextInputType.phone),
+        AppTextField(label: s.dropoffAddress, hint: s.tr('Enter delivery address', 'أدخل عنوان التسليم'), controller: _address),
         AppCard(
-          color: Colors.white,
-          borderColor: AppColors.border,
+          color: palette.elevatedSurface,
+          borderColor: palette.border,
           onTap: () async {
             final pin = await context.push<String>('/pick-location');
             if (pin != null) _address.text = pin;
@@ -54,18 +56,18 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Pick location on map', style: AppText.body),
-              Text('Map Pin ›', style: AppText.caption.copyWith(color: AppColors.primary, fontWeight: FontWeight.w600)),
+              Text(s.pickOnMap, style: AppText.bodyOf(context)),
+              Text(s.tr('Map Pin ›', 'تحديد الموقع ›'), style: AppText.caption.copyWith(color: palette.primaryAction, fontWeight: FontWeight.w600)),
             ],
           ),
         ),
-        AppTextField(label: 'Order Value', controller: _value, keyboardType: TextInputType.number),
-        AppTextField(label: 'Delivery Fee', controller: _fee, keyboardType: TextInputType.number),
-        Text('Payment', style: AppText.caption.copyWith(color: AppColors.textPrimary)),
+        AppTextField(label: s.tr('Order Value (EGP)', 'قيمة الطلب (ج.م)'), controller: _value, keyboardType: TextInputType.number),
+        AppTextField(label: '${s.deliveryFee} (${s.egp})', controller: _fee, keyboardType: TextInputType.number),
+        Text(s.paymentMethod, style: AppText.captionOf(context).copyWith(color: palette.textPrimary)),
         const SizedBox(height: 6),
-        Segmented(labels: const ['Cash', 'Card'], index: _pay, onChanged: (i) => setState(() => _pay = i)),
+        Segmented(labels: [s.cash, s.card], index: _pay, onChanged: (i) => setState(() => _pay = i)),
         const SizedBox(height: 16),
-        AppButton('Confirm & Create Order', onTap: () async {
+        AppButton(s.createOrderBtn, onTap: () async {
           final o = await driverRepo.addOrder(
             customer: _name.text,
             phone: _phone.text,

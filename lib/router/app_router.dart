@@ -69,7 +69,7 @@ final GoRouter appRouter = GoRouter(
 
     // Personal Driver app (bottom nav).
     ShellRoute(
-      builder: (context, state, child) => MainShell(child: child, location: state.uri.path),
+      builder: (context, state, child) => MainShell(location: state.uri.path, child: child),
       routes: [
         _r('/home', (s) => const HomeScreen()),
         _r('/orders', (s) => const OrdersListScreen()),

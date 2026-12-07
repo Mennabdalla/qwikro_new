@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 import 'app_header.dart';
 import 'pressable_scale.dart';
@@ -12,14 +11,15 @@ class AppPage extends StatelessWidget {
   const AppPage({
     super.key,
     required this.title,
-    required this.group,
+    this.group,
     required this.children,
     this.titleTrailing,
     this.showBack = true,
     this.padding = const EdgeInsets.fromLTRB(16, 14, 16, 24),
   });
 
-  final String title, group;
+  final String title;
+  final String? group;
   final List<Widget> children;
   final Widget? titleTrailing;
   final bool showBack;
@@ -42,7 +42,7 @@ class AppPage extends StatelessWidget {
   }
 }
 
-/// White header screens (Register, Verify, Choose Role, Reset Password).
+/// Plain header screens (Register, Verify, Choose Role, Reset Password).
 class PlainPage extends StatelessWidget {
   const PlainPage({super.key, required this.title, this.subtitle, required this.children});
 
@@ -52,6 +52,7 @@ class PlainPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
     return Scaffold(
       body: SafeArea(
         child: ListView(
@@ -61,20 +62,24 @@ class PlainPage extends StatelessWidget {
               children: [
                 PressableScale(
                   onTap: () => context.canPop() ? context.pop() : context.go('/login'),
-                  child: const SizedBox(
+                  child: SizedBox(
                     width: 30,
                     height: 34,
-                    child: Icon(Icons.chevron_left_rounded, size: 28, color: AppColors.textPrimary),
+                    child: Icon(
+                      isRtl ? Icons.arrow_forward_ios_rounded : Icons.arrow_back_ios_new_rounded,
+                      size: 20,
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 6),
-                Text(title, style: AppText.h2),
+                Text(title, style: AppText.h2Of(context)),
               ],
             ),
             if (subtitle != null)
               Padding(
                 padding: const EdgeInsets.only(top: 6, bottom: 14),
-                child: Text(subtitle!, style: AppText.caption.copyWith(fontSize: 12)),
+                child: Text(subtitle!, style: AppText.captionOf(context).copyWith(fontSize: 12)),
               ),
             ...children,
           ].staggered(stepMs: 50),

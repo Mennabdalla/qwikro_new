@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../l10n/app_strings.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../widgets/app_button.dart';
@@ -17,20 +18,24 @@ class PickLocationScreen extends StatefulWidget {
 
 class _PickLocationScreenState extends State<PickLocationScreen> {
   static const _h = 250.0;
-  Offset _pin = const Offset(0.5, 0.5); // 0..1 inside the map
+  Offset _pin = const Offset(0.5, 0.5);
 
   String get _lat => (30.0444 + (0.5 - _pin.dy) * 0.02).toStringAsFixed(4);
   String get _lng => (31.2357 + (_pin.dx - 0.5) * 0.02).toStringAsFixed(4);
 
   @override
   Widget build(BuildContext context) {
+    final s = context.s;
+    final palette = AppColors.of(context);
     return AppPage(
-      title: 'Pick Location on Map',
-      group: 'Group B • Screen 13',
+      title: s.pickLocationTitle,
       children: [
         TextField(
-          style: AppText.body,
-          decoration: const InputDecoration(hintText: 'Search address...', fillColor: AppColors.surface),
+          style: AppText.bodyOf(context),
+          decoration: InputDecoration(
+            hintText: s.tr('Search address...', 'ابحث عن عنوان...'),
+            fillColor: palette.elevatedSurface,
+          ),
         ),
         const SizedBox(height: 12),
         LayoutBuilder(
@@ -82,11 +87,11 @@ class _PickLocationScreenState extends State<PickLocationScreen> {
           },
         ),
         const SizedBox(height: 12),
-        Center(child: Text('GPS: $_lat° N, $_lng° E', style: AppText.bodyBold.copyWith(fontSize: 12))),
+        Center(child: Text('GPS: $_lat° N, $_lng° E', style: AppText.bodyBoldOf(context).copyWith(fontSize: 12))),
         const SizedBox(height: 4),
-        Center(child: Text('Cairo — drag the pin to adjust', style: AppText.caption)),
+        Center(child: Text(s.tr('Cairo — drag the pin to adjust', 'القاهرة — اسحب الدبوس للتعديل'), style: AppText.captionOf(context))),
         const SizedBox(height: 18),
-        AppButton('Confirm Location', onTap: () => context.pop('Map pin: $_lat, $_lng')),
+        AppButton(s.confirmLocation, onTap: () => context.pop('Map pin: $_lat, $_lng')),
       ],
     );
   }

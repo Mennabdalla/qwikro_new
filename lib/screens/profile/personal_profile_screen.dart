@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_strings.dart';
 import '../../theme/app_text_styles.dart';
 import '../../widgets/app_page.dart';
 import '../../widgets/cards.dart';
@@ -10,18 +11,18 @@ class PersonalProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = context.s;
     return AppPage(
-      title: 'Personal Profile',
-      group: 'Account & Profile',
+      title: s.personalProfileTitle,
       children: [
         const ProfileHeaderCard(),
         AppCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Account Type', style: AppText.caption),
+              Text(s.tr('Account Type', 'نوع الحساب'), style: AppText.captionOf(context)),
               const SizedBox(height: 4),
-              Text('Personal Driver', style: AppText.bodyBold),
+              Text(s.personalDriver, style: AppText.bodyBoldOf(context)),
             ],
           ),
         ),

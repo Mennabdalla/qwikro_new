@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/driver_repository.dart';
+import '../../l10n/app_strings.dart';
 import '../../models/order.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
@@ -19,7 +20,6 @@ class OrdersListScreen extends StatefulWidget {
 }
 
 class _OrdersListScreenState extends State<OrdersListScreen> {
-  static const _filters = ['All', 'Assigned', 'Picked Up', 'Out for Delivery'];
   static const _map = [null, OrderStatus.assigned, OrderStatus.pickedUp, OrderStatus.outForDelivery];
 
   late Future<List<Order>> _f = driverRepo.orders();
@@ -46,6 +46,16 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = context.s;
+    final palette = AppColors.of(context);
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final filters = [
+      s.filterAll,
+      s.filterAssigned,
+      s.orderStatus(OrderStatus.pickedUp),
+      s.orderStatus(OrderStatus.outForDelivery),
+    ];
+
     return FutureBuilder<List<Order>>(
       future: _f,
       builder: (context, snap) {
@@ -55,25 +65,28 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
             .where((o) => '${o.id} ${o.customer}'.toLowerCase().contains(_query.toLowerCase()))
             .toList();
         return AppPage(
-          title: 'Orders List',
-          group: 'Group B • Screen 9',
+          title: s.ordersTitle,
+          showBack: false,
           titleTrailing: PressableScale(
             onTap: _add,
-            child: Text('+ Add', style: AppText.headerSub.copyWith(color: Colors.white, fontWeight: FontWeight.w600)),
+            child: Text('+ ${s.tr('Add', 'إضافة')}', style: AppText.headerSub.copyWith(color: Colors.white, fontWeight: FontWeight.w600)),
           ),
           children: [
             TextField(
               onChanged: (v) => setState(() => _query = v),
-              style: AppText.body,
-              decoration: const InputDecoration(hintText: 'Search orders...', fillColor: AppColors.surface),
+              style: AppText.bodyOf(context),
+              decoration: InputDecoration(
+                hintText: s.tr('Search orders...', 'ابحث في الطلبات...'),
+                fillColor: palette.elevatedSurface,
+              ),
             ),
             const SizedBox(height: 12),
-            FilterChips(labels: _filters, index: _filter, onChanged: (i) => setState(() => _filter = i)),
+            FilterChips(labels: filters, index: _filter, onChanged: (i) => setState(() => _filter = i)),
             const SizedBox(height: 14),
             if (shown == null)
               ...shimmerCards(3)
             else if (shown.isEmpty)
-              EmptyState('No ${_filters[_filter].toLowerCase()} orders')
+              EmptyState(s.noOrdersFound)
             else
               for (final o in shown)
                 AppCard(
@@ -86,28 +99,33 @@ class _OrdersListScreenState extends State<OrdersListScreen> {
                           children: [
                             Hero(
                               tag: 'order-${o.id}',
-                              child: Material(color: Colors.transparent, child: Text(o.id, style: AppText.title)),
+                              child: Material(color: Colors.transparent, child: Text(o.id, style: AppText.titleOf(context))),
                             ),
                             const SizedBox(height: 3),
-                            Text(o.customer, style: AppText.label),
+                            Text(o.customer, style: AppText.labelOf(context)),
                             const SizedBox(height: 6),
-                            Text(o.status.label,
-                                style: AppText.caption.copyWith(
-                                  color: o.status == OrderStatus.outForDelivery ? AppColors.statusOrange : AppColors.textSecondary,
-                                  fontWeight: FontWeight.w600,
-                                )),
+                            Text(
+                              s.orderStatus(o.status),
+                              style: AppText.caption.copyWith(
+                                color: o.status == OrderStatus.outForDelivery ? AppColors.statusOrange : palette.textSecondary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                           ],
                         ),
                       ),
-                      const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
+                      Icon(
+                        isRtl ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
+                        color: palette.textSecondary,
+                      ),
                     ],
                   ),
                 ),
             if (shown != null)
               Center(
                 child: Text(
-                  '${shown.length} order${shown.length == 1 ? '' : 's'} today',
-                  style: AppText.caption,
+                  s.tr('${shown.length} order${shown.length == 1 ? '' : 's'} today', '${shown.length} طلبات اليوم'),
+                  style: AppText.captionOf(context),
                 ),
               ),
           ],

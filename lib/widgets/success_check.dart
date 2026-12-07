@@ -19,15 +19,15 @@ class SuccessCheck extends StatelessWidget {
       child: Lottie.asset(
         'assets/lottie/success.json',
         repeat: false,
-        errorBuilder: (context, error, stack) => _fallback(),
+        errorBuilder: (context, error, stack) => _fallback(context),
       ),
     );
   }
 
-  Widget _fallback() => Container(
+  Widget _fallback(BuildContext context) => Container(
         width: size,
         height: size,
-        decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
+        decoration: BoxDecoration(color: AppColors.of(context).primaryAction, shape: BoxShape.circle),
         child: Icon(Icons.check_rounded, color: Colors.white, size: size * 0.6)
             .animate(delay: 250.ms)
             .scale(begin: const Offset(0, 0), end: const Offset(1, 1), duration: 600.ms, curve: Curves.elasticOut)
@@ -46,6 +46,7 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final secondary = AppColors.of(context).textSecondary;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 56),
       child: Center(
@@ -56,17 +57,17 @@ class EmptyState extends StatelessWidget {
               height: 90,
               child: Lottie.asset(
                 'assets/lottie/empty.json',
-                errorBuilder: (context, error, stack) => const Icon(
+                errorBuilder: (context, error, stack) => Icon(
                   Icons.inbox_outlined,
                   size: 48,
-                  color: AppColors.textSecondary,
+                  color: secondary,
                 )
                     .animate(onPlay: (c) => c.repeat(reverse: true))
                     .slideY(begin: -0.1, end: 0.1, duration: 1200.ms, curve: Curves.easeInOut),
               ),
             ),
             const SizedBox(height: 8),
-            Text(text, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+            Text(text, style: TextStyle(color: secondary, fontSize: 13)),
           ],
         ),
       ),

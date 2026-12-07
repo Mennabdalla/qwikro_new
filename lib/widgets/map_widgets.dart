@@ -11,25 +11,29 @@ class MapGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = AppColors.of(context);
     return Container(
       height: height,
       width: double.infinity,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: palette.elevatedSurface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: palette.border),
       ),
-      child: CustomPaint(painter: _GridPainter(), child: child),
+      child: CustomPaint(painter: _GridPainter(palette.border), child: child),
     );
   }
 }
 
 class _GridPainter extends CustomPainter {
+  const _GridPainter(this.borderColor);
+  final Color borderColor;
+
   @override
   void paint(Canvas canvas, Size size) {
     final p = Paint()
-      ..color = AppColors.border
+      ..color = borderColor
       ..strokeWidth = 1;
     for (var i = 1; i < 3; i++) {
       canvas.drawLine(Offset(size.width * i / 3, 0), Offset(size.width * i / 3, size.height), p);
@@ -38,7 +42,7 @@ class _GridPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
+  bool shouldRepaint(covariant _GridPainter old) => old.borderColor != borderColor;
 }
 
 class PinDot extends StatelessWidget {

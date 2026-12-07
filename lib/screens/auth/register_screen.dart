@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../l10n/app_strings.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
 import '../../widgets/app_button.dart';
@@ -31,23 +32,28 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  Widget _doc(String label) {
-    final on = _docs.contains(label);
+  Widget _doc(String key, String label) {
+    final on = _docs.contains(key);
+    final palette = AppColors.of(context);
     return Expanded(
       child: Padding(
-        padding: const EdgeInsets.only(right: 8),
+        padding: const EdgeInsetsDirectional.only(end: 8),
         child: PressableScale(
-          onTap: () => setState(() => on ? _docs.remove(label) : _docs.add(label)),
+          onTap: () => setState(() => on ? _docs.remove(key) : _docs.add(key)),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 250),
             height: 40,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: on ? AppColors.mint : AppColors.surface,
+              color: on ? palette.mint : palette.surface,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: on ? AppColors.primary : AppColors.border),
+              border: Border.all(color: on ? palette.primaryAction : palette.border),
             ),
-            child: Text(label, style: AppText.caption.copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w500)),
+            child: Text(
+              label,
+              style: AppText.caption.copyWith(color: palette.textPrimary, fontWeight: FontWeight.w500),
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         ),
       ),
@@ -56,20 +62,25 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final s = context.s;
     return PlainPage(
-      title: 'Register as Personal Driver',
-      subtitle: 'Create your personal driver account.',
+      title: s.register,
+      subtitle: s.registerSub,
       children: [
-        AppTextField(label: 'Full Name', controller: _name),
-        AppTextField(label: 'Phone', hint: '+20 100 000 0000', controller: _phone, keyboardType: TextInputType.phone),
-        AppTextField(label: 'City', controller: _city),
-        AppTextField(label: 'Vehicle Type', controller: _vehicle),
-        AppTextField(label: 'Plate Number', hint: 'ABC 1234', controller: _plate),
-        Text('Documents', style: AppText.caption.copyWith(color: AppColors.textPrimary)),
+        AppTextField(label: s.fullName, controller: _name),
+        AppTextField(label: s.phoneNumber, hint: '+20 100 000 0000', controller: _phone, keyboardType: TextInputType.phone),
+        AppTextField(label: s.tr('City', 'المدينة'), controller: _city),
+        AppTextField(label: s.vehicleType, controller: _vehicle),
+        AppTextField(label: s.plateNumber, hint: 'ABC 1234', controller: _plate),
+        Text(s.tr('Documents', 'المستندات'), style: AppText.captionOf(context).copyWith(color: AppColors.of(context).textPrimary)),
         const SizedBox(height: 6),
-        Row(children: [_doc('Licence'), _doc('National ID'), _doc('Vehicle Licence')]),
+        Row(children: [
+          _doc('licence', s.tr('Licence', 'الرخصة')),
+          _doc('id', s.tr('National ID', 'الهوية')),
+          _doc('vehicle', s.tr('Vehicle', 'رخصة المركبة')),
+        ]),
         const SizedBox(height: 24),
-        AppButton('Register & Start Trial', onTap: () => context.push('/verify')),
+        AppButton(s.createAccountBtn, onTap: () => context.push('/verify')),
       ],
     );
   }
